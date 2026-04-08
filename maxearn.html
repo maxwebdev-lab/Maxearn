@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAX CLICK EARN</title>
+<style>
+body{margin:0;font-family:Arial;background:#0b0b0b;color:#fff;}
+.container{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;}
+input{padding:12px;margin:6px;width:230px;border:none;border-radius:6px;}
+button{padding:12px 20px;border:none;border-radius:6px;background:#00f7ff;color:#000;font-weight:bold;cursor:pointer;}
+#app{display:none;padding:15px;}
+.card{background:#111;padding:15px;border-radius:12px;margin-bottom:15px;box-shadow:0 0 10px #00f7ff33;}
+h1,h3{color:#00f7ff;}
+#balance{font-size:1.4em;color:#00f7ff;}
+.item{background:#1a1a1a;padding:10px;border-radius:8px;margin:5px 0;}
+#modal,#pinModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);justify-content:center;align-items:center;}
+.box{background:#111;padding:25px;border-radius:12px;text-align:center;}
+.spinner{border:4px solid #222;border-top:4px solid #00f7ff;border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite;margin:15px auto;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+#checkmark{width:60px;height:60px;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:none;margin:15px auto;}
+#checkmark circle{stroke-dasharray:166;stroke-dashoffset:166;}
+#checkmark path{stroke-dasharray:48;stroke-dashoffset:48;}
+.draw circle{animation:strokeCircle 0.6s forwards;}
+.draw path{animation:strokeCheck 0.4s 0.6s forwards;}
+@keyframes strokeCircle{to{stroke-dashoffset:0;}}
+@keyframes strokeCheck{to{stroke-dashoffset:0;}}
+#receipt{display:none;margin-top:15px;text-align:left;}
+#receipt p{margin:5px 0;color:#00f7ff;}
+.logoutBtn{background:#ff0044;margin-top:10px;}
+/* Metallic M Coin Button */
+#tap {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3em;
+  font-weight: bold;
+  color: #fff;
+  margin: 20px auto;
+  box-shadow: 0 8px #9c7a00, 0 12px 20px rgba(0,0,0,0.5), inset 0 -3px 10px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: all 0.1s ease-in-out;
+  text-shadow: 1px 1px 2px #000, 0 0 8px rgba(255,255,255,0.6);
+  border: 2px solid #ffd700;
+}
+#tap span {
+  display: inline-block;
+  transform: translateY(0);
+  text-shadow: 1px 1px 2px #000, 0 0 6px rgba(255,255,255,0.8);
+}
+#tap:active {
+  transform: translateY(6px) rotateX(10deg);
+  box-shadow: 0 4px #9c7a00, 0 6px 12px rgba(0,0,0,0.5), inset 0 -2px 8px rgba(0,0,0,0.2);
+  background: radial-gradient(circle at 30% 30%, #ffe066, #b8860b);
+}
+/* Naira 3D style */
+#nairaBalance{
+  font-weight:bold;
+  font-size:1.5em;
+  color:#00ff99;
+  text-shadow: 2px 2px 4px #000, 0 0 6px #0f0;
+}
+</style>
+</head>
+<body>
+
+<!-- REGISTER -->
+<div id="register" class="container">
+  <h1>MAX CLICK EARN</h1>
+  <input id="regEmail" placeholder="Gmail" type="email">
+  <input id="regPassword" placeholder="Password" type="password">
+  <button onclick="register()">Register</button>
+  <p style="color:#00f7ff;cursor:pointer;" onclick="showLogin()">Already have account? Login</p>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="container" style="display:none;">
+  <h1>MAX CLICK EARN</h1>
+  <input id="loginEmail" placeholder="Gmail" type="email">
+  <input id="loginPassword" placeholder="Password" type="password">
+  <button onclick="login()">Login</button>
+  <p style="color:#00f7ff;cursor:pointer;" onclick="showRegister()">New user? Register</p>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="card">
+    <h3>Profile</h3>
+    <p>Email: <span id="profileEmail"></span></p>
+    <p>MAX COIN Balance: <span id="profileBalance"></span> M</p>
+    <p>Naira Balance: <span id="nairaBalance">₦0</span></p>
+    <button id="pinBtn" onclick="setPin()">Set PIN</button>
+    <button class="logoutBtn" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card">
+    <h1>MAX CLICK EARN</h1>
+    <div id="balance"><span>0</span> M</div>
+  </div>
+
+  <div id="tap"><span>M</span></div>
+
+  <div class="card">
+    <h3>Withdraw</h3>
+    <p>50 MAX COIN = 10 ₦</p>
+    <input id="amount" placeholder="Amount in Naira"><br>
+    <input id="account" placeholder="Account Number"><br>
+    <input id="bank" placeholder="Bank Name"><br>
+    <button onclick="requestPin()">Withdraw</button>
+  </div>
+
+  <div class="card">
+    <h3>Transactions</h3>
+    <div id="list"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="box">
+    <h2 id="status">Processing...</h2>
+    <div id="loader" class="spinner"></div>
+    <svg id="checkmark" viewBox="0 0 52 52">
+      <circle cx="26" cy="26" r="25" fill="none"/>
+      <path d="M14 27 L22 35 L38 18" fill="none"/>
+    </svg>
+    <div id="receipt">
+      <p id="rAmount"></p>
+      <p id="rAccount"></p>
+      <p id="rBank"></p>
+    </div>
+  </div>
+</div>
+
+<!-- PIN POPUP -->
+<div id="pinModal">
+  <div class="box">
+    <h3 id="pinTitle">Enter 4-digit PIN</h3>
+    <input id="pinInput" type="password" maxlength="4" placeholder="4-digit PIN"><br>
+    <button onclick="confirmPin()">Confirm</button>
+    <button onclick="closePinModal()" style="margin-top:10px;background:#ff0044;">Cancel</button>
+  </div>
+</div>
+
+<script>
+let currentUser=null;
+let balance=0;
+let nairaBalance=0;
+let pendingWithdraw={amount:0,account:'',bank:''};
+let pinAction='withdraw';
+
+/* REGISTER / LOGIN */
+function showLogin(){document.getElementById('login').style.display='flex';document.getElementById('register').style.display='none';}
+function showRegister(){document.getElementById('register').style.display='flex';document.getElementById('login').style.display='none';}
+
+function register(){
+  let email=document.getElementById('regEmail').value;
+  let password=document.getElementById('regPassword').value;
+  if(!email||!password){alert("Fill all fields");return;}
+  if(localStorage.getItem(email)){alert("Email already registered");return;}
+  localStorage.setItem(email,JSON.stringify({password:password,pin:'',balance:0,history:[]}));  
+  alert("Registration successful! Please login."); showLogin();
+}
+
+function login(){
+  let email=document.getElementById('loginEmail').value;
+  let password=document.getElementById('loginPassword').value;
+  let userData=JSON.parse(localStorage.getItem(email));
+  if(!userData||userData.password!==password){alert("Invalid credentials");return;}
+  currentUser=email;
+  balance=userData.balance;
+  nairaBalance=Math.floor(balance/50*10);
+  document.getElementById('login').style.display='none';
+  document.getElementById('register').style.display='none';
+  document.getElementById('app').style.display='block';
+  update(); loadHistory(); updateProfile();
+}
+
+/* LOGOUT */
+function logout(){currentUser=null; balance=0; nairaBalance=0; document.getElementById('app').style.display='none'; showLogin();}
+
+/* UPDATE BALANCE DISPLAY */
+function update(){
+  document.getElementById('balance').innerHTML=balance+" <span>M</span>";
+  nairaBalance=Math.floor(balance/50*10);
+  document.getElementById('nairaBalance').innerText='₦'+nairaBalance;
+  updateProfile();
+}
+function updateProfile(){
+  let userData = JSON.parse(localStorage.getItem(currentUser));
+  document.getElementById('profileEmail').innerText = currentUser;
+  document.getElementById('profileBalance').innerText = balance;
+  
+  const pinBtn = document.getElementById('pinBtn');
+  if(userData.pin && userData.pin.length === 4){pinBtn.innerText = "Change PIN";} 
+  else {pinBtn.innerText = "Set PIN";}
+}
+
+/* SAVE */
+function save(){let data=JSON.parse(localStorage.getItem(currentUser))||{history:[]}; data.balance=balance; localStorage.setItem(currentUser,JSON.stringify(data));}
+
+/* TAP TO EARN */
+document.getElementById('tap').onclick=()=>{
+  balance++; save(); update();
+}
+
+/* LOAD HISTORY */
+function loadHistory(){
+  let data=JSON.parse(localStorage.getItem(currentUser))||{history:[]};
+  let list=document.getElementById('list'); list.innerHTML="";
+  data.history.forEach(i=>{let div=document.createElement('div'); div.className="item"; div.innerText=i; list.appendChild(div);});
+}
+
+/* PIN FUNCTIONS */
+function setPin(){pinAction='set'; document.getElementById('pinInput').value=''; document.getElementById('pinTitle').innerText='Set/Change 4-digit PIN'; document.getElementById('pinModal').style.display='flex';}
+function requestPin(){
+  let amountNaira=parseFloat(document.getElementById('amount').value);
+  if(isNaN(amountNaira) || amountNaira<=0){alert("Enter valid amount"); return;}
+  let account=document.getElementById('account').value;
+  let bank=document.getElementById('bank').value;
+  if(!account||!bank){alert("Fill all fields");return;}
+  if(amountNaira>nairaBalance){alert("Insufficient Naira balance"); return;}
+  let coinsNeeded=Math.ceil((amountNaira/10)*50);
+  pendingWithdraw={amount:coinsNeeded,account,bank};
+  pinAction='withdraw';
+  document.getElementById('pinInput').value='';
+  document.getElementById('pinTitle').innerText='Enter 4-digit PIN';
+  document.getElementById('pinModal').style.display='flex';
+}
+function closePinModal(){document.getElementById('pinModal').style.display='none';}
+
+function confirmPin(){
+  let pin=document.getElementById('pinInput').value;
+  let userData=JSON.parse(localStorage.getItem(currentUser));
+  if(pinAction==='set'){
+    if(pin.length!==4 || isNaN(pin)){alert("PIN must be 4 digits"); return;}
+    userData.pin=pin; localStorage.setItem(currentUser,JSON.stringify(userData)); alert("PIN set successfully ✅"); closePinModal(); updateProfile(); return;
+  }
+  if(pin!==userData.pin){alert("Incorrect PIN ❌"); return;}
+  closePinModal();
+  processWithdraw(pendingWithdraw.amount,pendingWithdraw.account,pendingWithdraw.bank);
+}
+
+/* PROCESS WITHDRAWAL */
+function processWithdraw(amount,account,bank){
+  const modal=document.getElementById('modal');
+  const status=document.getElementById('status');
+  const loader=document.getElementById('loader');
+  const check=document.getElementById('checkmark');
+  const receipt=document.getElementById('receipt');
+
+  modal.style.display="flex"; loader.style.display="block"; check.style.display="none"; check.classList.remove("draw"); receipt.style.display="none";
+  status.innerText="Verifying Bank...";
+  setTimeout(()=>{
+    status.innerText="Processing Payment...";
+    setTimeout(()=>{
+      loader.style.display="none"; check.style.display="block"; void check.offsetWidth; check.classList.add("draw"); status.innerText="Transaction Successful";
+      balance-=amount; save(); update();
+      let data=JSON.parse(localStorage.getItem(currentUser))||{history:[]};
+      let nairaAmount=(amount/50)*10;
+      data.history.unshift(`-${nairaAmount} Naira → ${bank}`);
+      localStorage.setItem(currentUser,JSON.stringify(data)); loadHistory();
+      setTimeout(()=>{
+        receipt.style.display="block";
+        document.getElementById('rAmount').innerText="Amount: ₦"+nairaAmount;
+        document.getElementById('rAccount').innerText="Account: "+account;
+        document.getElementById('rBank').innerText="Bank: "+bank;
+      },600);
+      setTimeout(()=>{modal.style.display="none"; resetCheck();},3000);
+    },2500);
+  },1500);
+}
+
+function resetCheck(){
+  const check=document.getElementById('checkmark');
+  check.innerHTML=`<circle cx="26" cy="26" r="25" fill="none"/>
+                   <path d="M14 27 L22 35 L38 18" fill="none"/>`;
+  check.style.stroke="#00f7ff";
+}
+</script>
+</body>
+</html>
