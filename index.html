@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAX CLICK EARN</title>
+<title>MAX CLICK EARN - LEVEL 4</title>
 <style>
 body{margin:0;font-family:Arial;background:#0b0b0b;color:#fff;}
 .container{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;}
@@ -28,42 +28,22 @@ h1,h3{color:#00f7ff;}
 #receipt{display:none;margin-top:15px;text-align:left;}
 #receipt p{margin:5px 0;color:#00f7ff;}
 .logoutBtn{background:#ff0044;margin-top:10px;}
-/* Metallic M Coin Button */
 #tap {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3em;
-  font-weight: bold;
-  color: #fff;
-  margin: 20px auto;
-  box-shadow: 0 8px #9c7a00, 0 12px 20px rgba(0,0,0,0.5), inset 0 -3px 10px rgba(0,0,0,0.2);
-  cursor: pointer;
-  transition: all 0.1s ease-in-out;
-  text-shadow: 1px 1px 2px #000, 0 0 8px rgba(255,255,255,0.6);
-  border: 2px solid #ffd700;
-}
-#tap span {
-  display: inline-block;
-  transform: translateY(0);
-  text-shadow: 1px 1px 2px #000, 0 0 6px rgba(255,255,255,0.8);
-}
-#tap:active {
-  transform: translateY(6px) rotateX(10deg);
-  box-shadow: 0 4px #9c7a00, 0 6px 12px rgba(0,0,0,0.5), inset 0 -2px 8px rgba(0,0,0,0.2);
-  background: radial-gradient(circle at 30% 30%, #ffe066, #b8860b);
-}
-/* Naira 3D style */
-#nairaBalance{
-  font-weight:bold;
-  font-size:1.5em;
-  color:#00ff99;
-  text-shadow: 2px 2px 4px #000, 0 0 6px #0f0;
-}
+  width: 140px;height:140px;border-radius:50%;background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b);display:flex;align-items:center;justify-content:center;font-size:3em;font-weight:bold;color:#fff;margin:20px auto;box-shadow:0 8px #9c7a00,0 12px 20px rgba(0,0,0,0.5),inset 0 -3px 10px rgba(0,0,0,0.2);cursor:pointer;transition:all 0.1s ease-in-out;text-shadow:1px 1px 2px #000,0 0 8px rgba(255,255,255,0.6);border:2px solid #ffd700;}
+#tap span{display:inline-block;transform:translateY(0);text-shadow:1px 1px 2px #000,0 0 6px rgba(255,255,255,0.8);}
+#tap:active{transform:translateY(6px) rotateX(10deg);box-shadow:0 4px #9c7a00,0 6px 12px rgba(0,0,0,0.5),inset 0 -2px 8px rgba(0,0,0,0.2);background:radial-gradient(circle at 30% 30%,#ffe066,#b8860b);}
+#nairaBalance{font-weight:bold;font-size:1.7em;color:#00ff99;text-shadow:2px 2px 4px #000,0 0 8px #0f0;}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:10px;margin:6px 0;background:#1a1a1a;border-radius:8px;}
+.tx-left{display:flex;flex-direction:column;}
+.tx-amount{font-weight:bold;color:#00f7ff;}
+.tx-meta{font-size:0.8em;color:#aaa;display:flex;align-items:center;gap:4px;}
+.badge{padding:4px 10px;border-radius:12px;font-size:0.75em;font-weight:bold;}
+.success{background:#00ff99;color:#000;}
+.failed{background:#ff0044;color:#fff;}
+.filters{display:flex;gap:10px;margin-bottom:10px;}
+.filters button{flex:1;background:#222;color:#fff;}
+.bank-logo{width:20px;height:20px;border-radius:4px;}
+#notification{position:fixed;top:20px;right:20px;background:#111;padding:15px;border-radius:12px;box-shadow:0 0 15px #0ff;color:#0f0;display:none;z-index:1000;}
 </style>
 </head>
 <body>
@@ -115,6 +95,11 @@ h1,h3{color:#00f7ff;}
 
   <div class="card">
     <h3>Transactions</h3>
+    <div class="filters">
+      <button onclick="filterHistory('all')">All</button>
+      <button onclick="filterHistory('success')">Successful</button>
+      <button onclick="filterHistory('failed')">Failed</button>
+    </div>
     <div id="list"></div>
   </div>
 </div>
@@ -146,17 +131,15 @@ h1,h3{color:#00f7ff;}
   </div>
 </div>
 
+<!-- NOTIFICATION -->
+<div id="notification"></div>
+
 <script>
-let currentUser=null;
-let balance=0;
-let nairaBalance=0;
-let pendingWithdraw={amount:0,account:'',bank:''};
-let pinAction='withdraw';
+let currentUser=null; let balance=0; let nairaBalance=0; let pendingWithdraw={amount:0,account:'',bank:''}; let pinAction='withdraw'; let currentFilter="all";
 
 /* REGISTER / LOGIN */
 function showLogin(){document.getElementById('login').style.display='flex';document.getElementById('register').style.display='none';}
 function showRegister(){document.getElementById('register').style.display='flex';document.getElementById('login').style.display='none';}
-
 function register(){
   let email=document.getElementById('regEmail').value;
   let password=document.getElementById('regPassword').value;
@@ -165,7 +148,6 @@ function register(){
   localStorage.setItem(email,JSON.stringify({password:password,pin:'',balance:0,history:[]}));  
   alert("Registration successful! Please login."); showLogin();
 }
-
 function login(){
   let email=document.getElementById('loginEmail').value;
   let password=document.getElementById('loginPassword').value;
@@ -179,108 +161,66 @@ function login(){
   document.getElementById('app').style.display='block';
   update(); loadHistory(); updateProfile();
 }
-
-/* LOGOUT */
 function logout(){currentUser=null; balance=0; nairaBalance=0; document.getElementById('app').style.display='none'; showLogin();}
-
-/* UPDATE BALANCE DISPLAY */
-function update(){
-  document.getElementById('balance').innerHTML=balance+" <span>M</span>";
-  nairaBalance=Math.floor(balance/50*10);
-  document.getElementById('nairaBalance').innerText='₦'+nairaBalance;
-  updateProfile();
-}
-function updateProfile(){
-  let userData = JSON.parse(localStorage.getItem(currentUser));
-  document.getElementById('profileEmail').innerText = currentUser;
-  document.getElementById('profileBalance').innerText = balance;
-  
-  const pinBtn = document.getElementById('pinBtn');
-  if(userData.pin && userData.pin.length === 4){pinBtn.innerText = "Change PIN";} 
-  else {pinBtn.innerText = "Set PIN";}
-}
-
-/* SAVE */
-function save(){let data=JSON.parse(localStorage.getItem(currentUser))||{history:[]}; data.balance=balance; localStorage.setItem(currentUser,JSON.stringify(data));}
+function update(){document.getElementById('balance').innerHTML=balance+" <span>M</span>"; nairaBalance=Math.floor(balance/50*10); document.getElementById('nairaBalance').innerText='₦'+nairaBalance; updateProfile();}
+function updateProfile(){let userData = JSON.parse(localStorage.getItem(currentUser)); document.getElementById('profileEmail').innerText = currentUser; document.getElementById('profileBalance').innerText = balance; const pinBtn = document.getElementById('pinBtn'); if(userData.pin && userData.pin.length === 4){pinBtn.innerText = "Change PIN";} else {pinBtn.innerText = "Set PIN";}}
 
 /* TAP TO EARN */
-document.getElementById('tap').onclick=()=>{
-  balance++; save(); update();
-}
-
-/* LOAD HISTORY */
-function loadHistory(){
-  let data=JSON.parse(localStorage.getItem(currentUser))||{history:[]};
-  let list=document.getElementById('list'); list.innerHTML="";
-  data.history.forEach(i=>{let div=document.createElement('div'); div.className="item"; div.innerText=i; list.appendChild(div);});
-}
+document.getElementById('tap').onclick=()=>{balance++; save(); update()}
 
 /* PIN FUNCTIONS */
 function setPin(){pinAction='set'; document.getElementById('pinInput').value=''; document.getElementById('pinTitle').innerText='Set/Change 4-digit PIN'; document.getElementById('pinModal').style.display='flex';}
 function requestPin(){
   let amountNaira=parseFloat(document.getElementById('amount').value);
   if(isNaN(amountNaira) || amountNaira<=0){alert("Enter valid amount"); return;}
-  let account=document.getElementById('account').value;
-  let bank=document.getElementById('bank').value;
+  let account=document.getElementById('account').value; let bank=document.getElementById('bank').value;
   if(!account||!bank){alert("Fill all fields");return;}
   if(amountNaira>nairaBalance){alert("Insufficient Naira balance"); return;}
   let coinsNeeded=Math.ceil((amountNaira/10)*50);
   pendingWithdraw={amount:coinsNeeded,account,bank};
-  pinAction='withdraw';
-  document.getElementById('pinInput').value='';
-  document.getElementById('pinTitle').innerText='Enter 4-digit PIN';
-  document.getElementById('pinModal').style.display='flex';
+  pinAction='withdraw'; document.getElementById('pinInput').value=''; document.getElementById('pinTitle').innerText='Enter 4-digit PIN'; document.getElementById('pinModal').style.display='flex';
 }
 function closePinModal(){document.getElementById('pinModal').style.display='none';}
-
-function confirmPin(){
-  let pin=document.getElementById('pinInput').value;
-  let userData=JSON.parse(localStorage.getItem(currentUser));
-  if(pinAction==='set'){
-    if(pin.length!==4 || isNaN(pin)){alert("PIN must be 4 digits"); return;}
-    userData.pin=pin; localStorage.setItem(currentUser,JSON.stringify(userData)); alert("PIN set successfully ✅"); closePinModal(); updateProfile(); return;
-  }
-  if(pin!==userData.pin){alert("Incorrect PIN ❌"); return;}
-  closePinModal();
-  processWithdraw(pendingWithdraw.amount,pendingWithdraw.account,pendingWithdraw.bank);
-}
+function confirmPin(){let pin=document.getElementById('pinInput').value; let userData=JSON.parse(localStorage.getItem(currentUser));
+if(pinAction==='set'){if(pin.length!==4 || isNaN(pin)){alert("PIN must be 4 digits"); return;} userData.pin=pin; localStorage.setItem(currentUser,JSON.stringify(userData)); alert("PIN set successfully ✅"); closePinModal(); updateProfile(); return;}
+if(pin!==userData.pin){alert("Incorrect PIN ❌"); return;} closePinModal(); processWithdraw(pendingWithdraw.amount,pendingWithdraw.account,pendingWithdraw.bank);}
 
 /* PROCESS WITHDRAWAL */
 function processWithdraw(amount,account,bank){
-  const modal=document.getElementById('modal');
-  const status=document.getElementById('status');
-  const loader=document.getElementById('loader');
-  const check=document.getElementById('checkmark');
-  const receipt=document.getElementById('receipt');
-
+  const modal=document.getElementById('modal'); const status=document.getElementById('status'); const loader=document.getElementById('loader'); const check=document.getElementById('checkmark'); const receipt=document.getElementById('receipt');
   modal.style.display="flex"; loader.style.display="block"; check.style.display="none"; check.classList.remove("draw"); receipt.style.display="none";
   status.innerText="Verifying Bank...";
   setTimeout(()=>{
     status.innerText="Processing Payment...";
     setTimeout(()=>{
       loader.style.display="none"; check.style.display="block"; void check.offsetWidth; check.classList.add("draw"); status.innerText="Transaction Successful";
-      balance-=amount; save(); update();
-      let data=JSON.parse(localStorage.getItem(currentUser))||{history:[]};
-      let nairaAmount=(amount/50)*10;
-      data.history.unshift(`-${nairaAmount} Naira → ${bank}`);
-      localStorage.setItem(currentUser,JSON.stringify(data)); loadHistory();
+      balance-=amount; save(`-₦${Math.floor(amount/50*10)} → ${bank}`,"success"); update(); loadHistory();
       setTimeout(()=>{
-        receipt.style.display="block";
-        document.getElementById('rAmount').innerText="Amount: ₦"+nairaAmount;
-        document.getElementById('rAccount').innerText="Account: "+account;
-        document.getElementById('rBank').innerText="Bank: "+bank;
+        receipt.style.display="block"; document.getElementById('rAmount').innerText="Amount: ₦"+Math.floor(amount/50*10); document.getElementById('rAccount').innerText="Account: "+account; document.getElementById('rBank').innerText="Bank: "+bank;
       },600);
+      notify(`Transaction of ₦${Math.floor(amount/50*10)} to ${bank} Successful ✅`);
       setTimeout(()=>{modal.style.display="none"; resetCheck();},3000);
     },2500);
   },1500);
 }
 
-function resetCheck(){
-  const check=document.getElementById('checkmark');
-  check.innerHTML=`<circle cx="26" cy="26" r="25" fill="none"/>
-                   <path d="M14 27 L22 35 L38 18" fill="none"/>`;
-  check.style.stroke="#00f7ff";
-}
+function resetCheck(){const check=document.getElementById('checkmark'); check.innerHTML=`<circle cx="26" cy="26" r="25" fill="none"/><path d="M14 27 L22 35 L38 18" fill="none"/>`; check.style.stroke="#00f7ff";}
+
+/* HISTORY & TRANSACTION */
+function generateID(){ return "TX"+Math.floor(Math.random()*1000000000); }
+function save(text=null,status="success"){let data = JSON.parse(localStorage.getItem(currentUser)); if(!data) data={balance:balance,history:[]};
+if(text){let now = new Date(); data.history.unshift({text: text,status: status,id: generateID(),time: now.toLocaleString()});}
+data.balance=balance; localStorage.setItem(currentUser,JSON.stringify(data));}
+function loadHistory(){let data = JSON.parse(localStorage.getItem(currentUser)) || {history:[]}; let list = document.getElementById('list'); list.innerHTML="";
+data.history.filter(item => currentFilter === "all" || item.status === currentFilter).forEach(item=>{
+  let badgeClass = item.status === "success" ? "success" : "failed"; let badgeText = item.status === "success" ? "Successful" : "Failed";
+  let bankLogo = "🏦"; // placeholder
+  let div = document.createElement('div'); div.className = "tx"; div.innerHTML = `<div class="tx-left"><div class="tx-amount">${item.text}</div><div class="tx-meta">${bankLogo} ${item.time} • ${item.id}</div></div><span class="badge ${badgeClass}">${badgeText}</span>`; list.appendChild(div);
+});}
+function filterHistory(type){ currentFilter=type; loadHistory();}
+
+/* NOTIFICATION */
+function notify(msg){const n=document.getElementById('notification'); n.innerText=msg; n.style.display='block'; setTimeout(()=>{n.style.display='none';},4000);}
 </script>
 </body>
 </html>
